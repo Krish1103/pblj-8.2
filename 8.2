@@ -1,0 +1,58 @@
+import java.io.*;
+import java.sql.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+
+public class EmployeeServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        String empId = request.getParameter("empId");
+
+        // JDBC variables
+        String url = "jdbc:mysql://localhost:3306/companydb";
+        String user = "root";
+        String pass = "your_password";
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con = DriverManager.getConnection(url, user, pass);
+            Statement st = con.createStatement();
+
+            String query;
+            if (empId != null && !empId.isEmpty()) {
+                query = "SELECT * FROM Employee WHERE EmpID=" + empId;
+            } else {
+                query = "SELECT * FROM Employee";
+            }
+
+            ResultSet rs = st.executeQuery(query);
+
+            out.println("<h2>Employee Records</h2>");
+            out.println("<table border='1' cellpadding='5'>");
+            out.println("<tr><th>EmpID</th><th>Name</th><th>Salary</th></tr>");
+
+            boolean found = false;
+            while (rs.next()) {
+                found = true;
+                out.println("<tr>");
+                out.println("<td>" + rs.getInt("EmpID") + "</td>");
+                out.println("<td>" + rs.getString("Name") + "</td>");
+                out.println("<td>" + rs.getDouble("Salary") + "</td>");
+                out.println("</tr>");
+            }
+            out.println("</table>");
+
+            if (!found) {
+                out.println("<p style='color:red;'>No employee found with ID: " + empId + "</p>");
+            }
+
+            con.close();
+        } catch (Exception e) {
+            out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+        }
+    }
+}
